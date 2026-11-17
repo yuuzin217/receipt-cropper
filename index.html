@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>receipt-cropper | レシート自動トリミング</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🧾 receipt-cropper</h1>
+  <p class="sub">レシート写真の余分な部分を自動でトリミングします。処理はこの端末の中だけで完結し、写真が外部に送信されることはありません。</p>
+  <p id="engineStatus" class="status">検出エンジン読み込み中…</p>
+</header>
+
+<main>
+  <section class="pick">
+    <label class="btn primary">
+      📷 撮影する
+      <input id="inputCamera" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <label class="btn">
+      🖼 写真を選ぶ
+      <input id="inputFile" type="file" accept="image/*" hidden>
+    </label>
+  </section>
+
+  <section id="editorSection" hidden>
+    <h2>1. 枠を合わせる</h2>
+    <p class="hint">青い丸をドラッグして四隅を合わせてください。自動検出が当たれば、最初から枠が付いています。</p>
+    <div id="stage">
+      <img id="sourceImg" alt="元の写真">
+      <svg id="overlay" preserveAspectRatio="none">
+        <polygon id="quad" points=""></polygon>
+        <circle class="handle" data-idx="0" r="14"></circle>
+        <circle class="handle" data-idx="1" r="14"></circle>
+        <circle class="handle" data-idx="2" r="14"></circle>
+        <circle class="handle" data-idx="3" r="14"></circle>
+      </svg>
+    </div>
+    <div class="row">
+      <button id="btnRedetect" class="btn small" type="button">🔍 自動検出をやり直す</button>
+      <button id="btnReset" class="btn small" type="button">↺ 枠をリセット</button>
+    </div>
+    <p id="detectMsg" class="hint"></p>
+
+    <h2>2. 結果</h2>
+    <div class="row">
+      <label>仕上がり
+        <select id="modeSelect">
+          <option value="color">カラー</option>
+          <option value="scan">スキャン風（白黒・コントラスト強調）</option>
+        </select>
+      </label>
+    </div>
+    <canvas id="resultCanvas"></canvas>
+    <div class="row">
+      <a id="btnDownload" class="btn primary" download="receipt-cropped.jpg">⬇ 切り抜いた画像を保存</a>
+    </div>
+  </section>
+
+  <section id="emptySection">
+    <p class="hint">まだ写真が選ばれていません。上のボタンからレシートを撮影するか、写真を選んでください。</p>
+  </section>
+</main>
+
+<footer>
+  <p>receipt-cropper MVP — Issue #1</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
