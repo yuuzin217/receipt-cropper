@@ -46,13 +46,19 @@ els.status.className = 'status ready';
 // 純粋関数群（DOM 非依存）。Node ハーネスからもそのまま検証する。
 
 function orderPoints(pts) {
-  const sum = pts.map(p => p.x + p.y);
-  const diff = pts.map(p => p.y - p.x);
-  const tl = pts[sum.indexOf(Math.min(...sum))];
-  const br = pts[sum.indexOf(Math.max(...sum))];
-  const tr = pts[diff.indexOf(Math.min(...diff))];
-  const bl = pts[diff.indexOf(Math.max(...diff))];
-  return [tl, tr, br, bl];
+  // 重心まわりの角度順（画像座標では時計回り）に並べ、和が最小の点を TL とする。
+  // sum/diff の独立選択だと45度傾きで同点タイになり同じ頂点を二重に選ぶため、
+  // 角度順で必ず相異なる4頂点の巡回順を作る。
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+  const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  const sorted = pts.slice().sort(
+    (a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx),
+  );
+  let start = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].x + sorted[i].y < sorted[start].x + sorted[start].y) start = i;
+  }
+  return sorted.map((_, i) => sorted[(start + i) % sorted.length]);
 }
 
 function quadArea(pts) {
